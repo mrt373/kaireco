@@ -16,13 +16,14 @@ export default function ArchiveScreen() {
   const [goods, setGoods] = useState<Goods[]>([]);
   // const [isLoading, setIsLoading] = useState(true);
   const { session } = useAuth();
+  const userId = session?.user?.id;
 
   useFocusEffect(
     useCallback(() => {
-      if (!session?.user) return;
+      if (!userId) return;
       let isActive = true;
       // setIsLoading(true);
-      fetchArchivedGoods(session.user.id)
+      fetchArchivedGoods(userId)
         .then((data) => {
           if (isActive) setGoods(data);
         })
@@ -32,7 +33,7 @@ export default function ArchiveScreen() {
       return () => {
         isActive = false;
       };
-    }, [session?.user]),
+    }, [userId]),
   );
 
   const METHOD_FILTERS: { label: string; value: ArchiveMethod | "all" }[] = [

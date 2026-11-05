@@ -46,11 +46,13 @@ export default function ProfileEditScreen() {
     }
   };
 
+  const userId = session?.user?.id;
+
   useFocusEffect(
     useCallback(() => {
-      if (!session?.user) return;
+      if (!userId) return;
       let isActive = true;
-      fetchUserProfile(session.user.id).then((data) => {
+      fetchUserProfile(userId).then((data) => {
         if (isActive)
           data && setSelectedCurrency(data.display_currency ?? "USD");
       });
@@ -58,7 +60,7 @@ export default function ProfileEditScreen() {
       return () => {
         isActive = false;
       };
-    }, [session?.user]),
+    }, [userId]),
   );
 
   return (

@@ -29,15 +29,13 @@ export default function HomeScreen() {
     {},
   );
   const locale = selectedCurrency === "JPY" ? "ja-JP" : "en-US";
+  const userId = session?.user?.id;
   useFocusEffect(
     useCallback(() => {
-      if (!session?.user) return;
+      if (!userId) return;
       let isActive = true;
       setIsLoading(true);
-      Promise.all([
-        fetchActiveGoods(session.user.id),
-        fetchUserProfile(session.user.id),
-      ])
+      Promise.all([fetchActiveGoods(userId), fetchUserProfile(userId)])
         .then(([goodsData, profileData]) => {
           if (isActive) setGoods(goodsData);
           if (isActive)
@@ -61,7 +59,7 @@ export default function HomeScreen() {
       return () => {
         isActive = false;
       };
-    }, [session?.user]),
+    }, [userId]),
   );
 
   const allTags = [
