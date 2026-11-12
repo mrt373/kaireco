@@ -59,7 +59,9 @@ export default function LoginScreen() {
             .insert({
               user_id: data.user.id,
               display_currency,
+              name,
             });
+
           if (profileError) throw profileError;
           if (currencyError) throw currencyError;
         }

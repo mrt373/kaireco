@@ -20,6 +20,8 @@ export type userProfileRow = {
   user_id: string;
   display_currency: string | null;
   birthday: Date | null;
+  name?: string | null;
+  avatar_url?: string | undefined;
 };
 
 const GOODS_SELECT = `
@@ -28,7 +30,7 @@ const GOODS_SELECT = `
 `;
 
 const userProfileSelect = `
-  user_id, display_currency, birthday
+  user_id, display_currency, birthday, name, avatar_url
 `;
 
 // Row型からGoods型に変換する関数
