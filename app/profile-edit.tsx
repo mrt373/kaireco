@@ -1,9 +1,13 @@
+import ItemImagePicker from "@/components/ItemImagePicker";
+import { useAuth } from "@/lib/auth";
+import { fetchUserProfile } from "@/lib/goods";
+import { supabase } from "@/lib/supabase";
 import { MaterialIcons } from "@expo/vector-icons";
+import { Image } from "expo-image"; // react-nativeではなくexpo-image
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Alert,
   ScrollView,
   Text,
   TextInput,
@@ -15,12 +19,49 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function ProfileEditScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const [name, setName] = useState("Username");
+  const [name, setName] = useState("ユーザー名");
   const [email, setEmail] = useState("user@example.com");
+  const [newImageUrl, setNewImageUrl] = useState<string | undefined>(undefined);
+  const [upDateImage, setUpDateImage] = useState(false);
+  const { session } = useAuth();
 
-  const handleSave = () => {
-    Alert.alert(t("common.save"), t("profileEdit.savedMessage"));
-    router.back();
+  useEffect(() => {
+    let isActive = true;
+    fetchUserProfile(session?.user.id || "").then((data) => {
+      if (isActive) {
+        setName(data?.name || "");
+        setEmail(session?.user.email || "");
+        setNewImageUrl(data?.avatar_url || undefined);
+      }
+    });
+
+    return () => {
+      isActive = false;
+    };
+  }, [session]);
+  const handleSave = async () => {
+    // Alert.alert(t("common.save"), t("profile§Edit.savedMessage"));
+    try {
+      const { error: EditError } = await supabase
+        .from("users_profile")
+        .update({
+          name: name,
+          // email: session?.user.email,
+          avatar_url: newImageUrl,
+        })
+        .eq("user_id", session?.user.id)
+        .select("user_id");
+
+      if (EditError) throw EditError;
+      alert(t("edit.updated"));
+      router.back();
+    } catch (error) {
+      console.log("NG", error);
+    }
+  };
+
+  const onClickUploadImage = () => {
+    setUpDateImage(!upDateImage);
   };
 
   return (
@@ -33,6 +74,7 @@ export default function ProfileEditScreen() {
         >
           <MaterialIcons name="arrow-back" size={24} color="#F5F0E8" />
         </TouchableOpacity>
+
         <Text className="text-text-primary text-lg font-bold ml-2">
           {t("profile.profileEdit")}
         </Text>
@@ -43,14 +85,32 @@ export default function ProfileEditScreen() {
         contentContainerStyle={{ paddingBottom: 40 }}
       >
         <View className="items-center mb-8">
-          <View className="w-20 h-20 rounded-full bg-surface border-2 border-gold items-center justify-center mb-3">
-            <MaterialIcons name="person" size={40} color="#C9A84C" />
-          </View>
-          <TouchableOpacity>
+          <TouchableOpacity onPress={onClickUploadImage}>
+            <View className="w-50 h-50 overflow-hidden rounded-full  items-center justify-center mb-3">
+              {newImageUrl ? (
+                <Image
+                  source={{ uri: newImageUrl }}
+                  className="w-50 h-50 rounded-full"
+                  style={{ width: 80, height: 80, borderRadius: 40 }}
+                />
+              ) : (
+                <MaterialIcons name="person" size={40} />
+              )}
+            </View>
+
             <Text className="text-gold text-sm font-semibold">
               {t("profileEdit.changePhoto")}
             </Text>
           </TouchableOpacity>
+          <ItemImagePicker
+            imageUrl={null}
+            onImageChange={(url: string) => {
+              setNewImageUrl(url);
+            }}
+            isOpen={upDateImage}
+            isClosing={() => setUpDateImage(false)}
+            bucket="avatars"
+          />
         </View>
 
         <Text className="text-text-muted text-xs uppercase tracking-widest mb-2">

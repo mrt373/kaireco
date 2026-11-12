@@ -35,7 +35,11 @@ export default function TabLayout() {
           title: "Home",
           headerShown: false,
           tabBarIcon: ({ color, size }) => (
-            <MaterialIcons name="inventory" size={size} color={color} />
+            <MaterialIcons
+              name="inventory"
+              size={size}
+              color={color as string}
+            />
           ),
         }}
       />
@@ -45,7 +49,7 @@ export default function TabLayout() {
           title: "Add",
           headerShown: false,
           tabBarIcon: ({ color, size }) => (
-            <MaterialIcons name="add" size={size} color={color} />
+            <MaterialIcons name="add" size={size} color={color as string} />
           ),
         }}
       />
@@ -55,7 +59,7 @@ export default function TabLayout() {
           title: "Archive",
           headerShown: false,
           tabBarIcon: ({ color, size }) => (
-            <MaterialIcons name="archive" size={size} color={color} />
+            <MaterialIcons name="archive" size={size} color={color as string} />
           ),
         }}
       />
@@ -72,7 +76,11 @@ export default function TabLayout() {
           title: "Profile",
           headerShown: false,
           tabBarIcon: ({ color, size }) => (
-            <MaterialIcons name="person-outline" size={size} color={color} />
+            <MaterialIcons
+              name="person-outline"
+              size={size}
+              color={color as string}
+            />
           ),
         }}
       />

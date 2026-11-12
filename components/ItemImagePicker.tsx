@@ -1,16 +1,18 @@
 import { supabase } from "@/lib/supabase";
 import { Ionicons, SimpleLineIcons } from "@expo/vector-icons";
+import { decode } from "base64-arraybuffer";
 import * as Crypto from "expo-crypto";
+import * as FileSystem from "expo-file-system/legacy";
 import * as ImagePicker from "expo-image-picker";
-import React from "react";
-import { Alert, Modal, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { Alert, Modal, Pressable, Text, View } from "react-native";
 
 type Props = {
   imageUrl: string | null;
   onImageChange: (url: string) => void;
   isOpen: boolean;
   isClosing: () => void;
+  bucket?: string;
 };
 
 export default function ItemImagePicker({
@@ -18,21 +20,18 @@ export default function ItemImagePicker({
   onImageChange,
   isOpen,
   isClosing,
+  bucket,
 }: Props) {
   const { t } = useTranslation();
   const handleImageSelected = async (uri: string) => {
     const fileName = Crypto.randomUUID();
-    const formData = new FormData();
-    formData.append("file", {
-      uri,
-      name: fileName,
-      type: "image/jpeg",
-    } as any);
 
+    const base64 = await FileSystem.readAsStringAsync(uri, {
+      encoding: "base64",
+    });
     const { error } = await supabase.storage
-      .from("goods-images")
-      .upload(fileName, formData);
-
+      .from(bucket ?? "goods-images")
+      .upload(fileName, decode(base64), { contentType: "image/jpeg" });
     if (error) {
       console.log(
         "画像をアップロードできませんでした",
@@ -41,10 +40,13 @@ export default function ItemImagePicker({
       );
     } else {
       const { data } = supabase.storage
-        .from("goods-images")
+        .from(bucket ?? "goods-images")
         .getPublicUrl(fileName);
+      // アップロード前にローカルURIで先に表示
+      onImageChange(uri);
+      // アップロード後にSupabaseのURLに更新
       onImageChange(data.publicUrl);
-      console.log("アップロードできました");
+      console.log("アップロードできました" + data.publicUrl);
     }
     isClosing();
   };
@@ -109,14 +111,18 @@ export default function ItemImagePicker({
           onPress={pickImage}
           className="mt-5 flex-1 w-1/2 h-2/5  py-4 rounded-x bg-surface-elevated items-center active:opacity-70"
         >
-          <Text className="text-text-primary pb-5">{t("imagePicker.pickFromAlbum")}</Text>
+          <Text className="text-text-primary pb-5">
+            {t("imagePicker.pickFromAlbum")}
+          </Text>
           <SimpleLineIcons name="picture" size={45} color="#FFFFFF" />
         </Pressable>
         <Pressable
           onPress={takePhoto}
           className="mt-5 py-4 flex-1 w-1/2 h-2/5   rounded-xl   bg-surface-elevated items-center active:opacity-70"
         >
-          <Text className="text-text-primary pb-5">{t("imagePicker.takePhoto")}</Text>
+          <Text className="text-text-primary pb-5">
+            {t("imagePicker.takePhoto")}
+          </Text>
           <Ionicons name="camera-outline" size={50} color="#FFFFFF" />
         </Pressable>
       </View>
