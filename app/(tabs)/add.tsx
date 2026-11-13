@@ -128,12 +128,13 @@ export default function AddScreen() {
 
             <Pressable
               onPress={onClickUploadImage}
-              className="bg-surface border border-dashed border-border rounded-xl h-44 items-center justify-center mb-4 active:opacity-70"
+              className="bg-surface border border-dashed border-border rounded-xl h-52 items-center justify-center mb-4 active:opacity-70 overflow-hidden"
             >
               {imageUrl ? (
                 <Image
                   source={{ uri: imageUrl }}
-                  style={{ width: 200, height: 200 }}
+                  style={{ width: "100%", height: 208 }}
+                  resizeMode="cover"
                 />
               ) : (
                 <>
