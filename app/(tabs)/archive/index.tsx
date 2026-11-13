@@ -15,7 +15,7 @@ export default function ArchiveScreen() {
     "all",
   );
   const [goods, setGoods] = useState<Goods[]>([]);
-  // const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const { session } = useAuth();
   const userId = session?.user?.id;
 
@@ -23,13 +23,13 @@ export default function ArchiveScreen() {
     useCallback(() => {
       if (!userId) return;
       let isActive = true;
-      // setIsLoading(true);
+      setIsLoading(true);
       fetchArchivedGoods(userId)
         .then((data) => {
           if (isActive) setGoods(data);
         })
         .finally(() => {
-          // if (isActive) setIsLoading(false);
+          if (isActive) setIsLoading(false);
         });
       return () => {
         isActive = false;
