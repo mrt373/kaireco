@@ -85,19 +85,21 @@ export default function ProfileEditScreen() {
         contentContainerStyle={{ paddingBottom: 40 }}
       >
         <View className="items-center mb-8">
-          <TouchableOpacity onPress={onClickUploadImage}>
-            <View className="w-50 h-50 overflow-hidden rounded-full  items-center justify-center mb-3">
+          <TouchableOpacity
+            onPress={onClickUploadImage}
+            className="items-center"
+          >
+            <View className="w-40 h-40 overflow-hidden rounded-full items-center justify-center mb-3">
               {newImageUrl ? (
                 <Image
                   source={{ uri: newImageUrl }}
-                  className="w-50 h-50 rounded-full"
-                  style={{ width: 80, height: 80, borderRadius: 40 }}
+                  className="w-40 h-40 rounded-full"
+                  style={{ width: 160, height: 160, borderRadius: 80 }}
                 />
               ) : (
                 <MaterialIcons name="person" size={40} />
               )}
             </View>
-
             <Text className="text-gold text-sm font-semibold">
               {t("profileEdit.changePhoto")}
             </Text>
