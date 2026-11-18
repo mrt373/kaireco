@@ -3,6 +3,7 @@ import { useAuth } from "@/lib/auth";
 import { getCurrentCurrency } from "@/lib/exchange";
 import { fetchActiveGoods, fetchUserProfile } from "@/lib/goods";
 import { Goods } from "@/types/goods";
+import { MaterialIcons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -99,6 +100,9 @@ export default function HomeScreen() {
     },
     0,
   );
+
+  console.log(search);
+
   // reduceの外で処理する
   const displayTotal =
     selectedCurrency === "JPY" ? Math.round(convertedTotal) : convertedTotal;
@@ -116,7 +120,7 @@ export default function HomeScreen() {
       <Text className="text-text-primary text-center text-lg font-bold mb-4">
         Home
       </Text>
-      <View className="bg-surface border border-border rounded-xl px-4 py-3 mb-3">
+      <View className="bg-surface border border-border rounded-xl px-4 py-3 mb-3 flex-row justify-between items-center ">
         <TextInput
           className="text-text-primary text-sm"
           placeholder={t("home.searchPlaceholder")}
@@ -124,6 +128,11 @@ export default function HomeScreen() {
           value={search}
           onChangeText={setSearch}
         />
+        {search !== "" && (
+          <Pressable onPress={() => setSearch("")}>
+            <MaterialIcons name="cancel" size={24} color="#555555" />
+          </Pressable>
+        )}
       </View>
 
       <ScrollView
@@ -192,6 +201,7 @@ export default function HomeScreen() {
 
       <FlatList
         data={filtered}
+        numColumns={3}
         keyExtractor={(item) => item.goods_id}
         renderItem={({ item }) => <GoodsCard item={item} />}
         contentContainerStyle={{ paddingBottom: 100 }}

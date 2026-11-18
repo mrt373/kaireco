@@ -1,40 +1,22 @@
 import { Goods } from "@/types/goods";
 import { useRouter } from "expo-router";
-import { useTranslation } from "react-i18next";
-import { Image, Pressable, Text, View } from "react-native";
+import { Image, Pressable } from "react-native";
 
 type Props = { item: Goods };
 
 export default function GoodsCard({ item }: Props) {
-  const { t } = useTranslation();
   const router = useRouter();
 
   return (
     <Pressable
-      className="bg-surface border border-border rounded-xl mb-4 overflow-hidden active:opacity-70"
+      className="bg-surface border border-border overflow-hidden active:opacity-70 w-1/3"
       onPress={() => router.push(`/goods/${item.goods_id}`)}
     >
       <Image
         source={{ uri: item.images[0] }}
-        className="w-full h-44"
+        className="w-full h-40"
         resizeMode="cover"
       />
-      <View className="p-4">
-        <View className="flex-row justify-between items-center mb-1">
-          <Text className="text-text-secondary text-xs uppercase tracking-widest">
-            {item.tags.map((tag) => tag).join(" / ")}
-          </Text>
-        </View>
-        <Text className="text-text-primary text-lg font-semibold mt-1 mb-1">
-          {item.title}
-        </Text>
-        <Text className="text-gold text-sm font-medium">
-          {item.currency === "USD"
-            ? `$ ${item.price.toLocaleString()}`
-            : `¥ ${item.price.toLocaleString()}`}
-        </Text>
-      </View>
     </Pressable>
   );
 }
-//  {currency === "USD" ? "$" : "¥"}
