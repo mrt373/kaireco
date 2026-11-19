@@ -1,3 +1,4 @@
+import AppHeader from "@/components/AppHeader";
 import GoodsCard from "@/components/GoodsCard";
 import { useAuth } from "@/lib/auth";
 import { getCurrentCurrency } from "@/lib/exchange";
@@ -21,6 +22,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function HomeScreen() {
   const { t } = useTranslation();
   const { session } = useAuth();
+  const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
   const [search, setSearch] = useState("");
   const [selectedTag, setSelectedTag] = useState("all");
   const [goods, setGoods] = useState<Goods[]>([]);
@@ -41,13 +43,13 @@ export default function HomeScreen() {
           if (isActive) setGoods(goodsData);
           if (isActive)
             setSelectedCurrency(profileData?.display_currency ?? "USD");
+          if (isActive) setAvatarUrl(profileData?.avatar_url || undefined);
           const currencies = Array.from(
             new Set([
               ...goodsData.map((g) => g.currency),
               profileData?.display_currency ?? "USD",
             ]),
           ).filter((c) => c !== "USD");
-          console.log(currencies, +"出力確認");
           if (currencies.length > 0) {
             getCurrentCurrency("USD", currencies).then((rates) => {
               if (isActive) setCurrencyRates(rates);
@@ -117,10 +119,8 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background px-4 pt-4" edges={["top"]}>
-      <Text className="text-text-primary text-center text-lg font-bold mb-4">
-        Home
-      </Text>
-      <View className="bg-surface border border-border rounded-xl px-4 py-3 mb-3 flex-row justify-between items-center ">
+      <AppHeader title="Home" avatarUrl={avatarUrl} />
+      <View className="bg-surface border border-border rounded-xl px-4 py-3 mb-4 flex-row justify-between items-center ">
         <TextInput
           className="text-text-primary text-sm"
           placeholder={t("home.searchPlaceholder")}
@@ -134,7 +134,6 @@ export default function HomeScreen() {
           </Pressable>
         )}
       </View>
-
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -166,7 +165,6 @@ export default function HomeScreen() {
           );
         })}
       </ScrollView>
-
       <View className="bg-surface border border-border rounded-xl p-4 mb-5 items-center">
         <Text className="text-text-secondary text-xs uppercase tracking-widest mb-1">
           {t("home.totalPortfolioValue")}
@@ -198,7 +196,6 @@ export default function HomeScreen() {
           </Text>
         </View>
       </View>
-
       <FlatList
         data={filtered}
         numColumns={3}

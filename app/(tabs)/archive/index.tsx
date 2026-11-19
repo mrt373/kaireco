@@ -1,3 +1,4 @@
+import AppHeader from "@/components/AppHeader";
 import ArchiveCard from "@/components/ArchiveCard";
 import { useAuth } from "@/lib/auth";
 import { fetchArchivedGoods } from "@/lib/goods";
@@ -25,8 +26,8 @@ export default function ArchiveScreen() {
       let isActive = true;
       setIsLoading(true);
       fetchArchivedGoods(userId)
-        .then((data) => {
-          if (isActive) setGoods(data);
+        .then((goodsData) => {
+          if (isActive) setGoods(goodsData);
         })
         .finally(() => {
           if (isActive) setIsLoading(false);
@@ -51,12 +52,8 @@ export default function ArchiveScreen() {
   }, [selectedMethod, goods]);
 
   return (
-    <SafeAreaView className="flex-1 bg-background px-4 pt-4">
-      <View className="items-center px-4 pt-4 pb-2 ">
-        <Text className="text-text-primary text-lg font-bold ml-2">
-          {t("archive.title")}
-        </Text>
-      </View>
+    <SafeAreaView className="flex-1 bg-background px-4 pt-4" edges={["top"]}>
+      <AppHeader title={t("archive.title")} />
 
       <View className="bg-surface border border-border rounded-xl p-4 mb-5">
         <Text className="text-text-secondary text-xs uppercase tracking-widest mb-3">

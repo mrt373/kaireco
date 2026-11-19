@@ -1,3 +1,4 @@
+import AppHeader from "@/components/AppHeader";
 import ItemImagePicker from "@/components/ItemImagePicker";
 import { useAuth } from "@/lib/auth";
 import useTags from "@/lib/hooks/useTags";
@@ -47,7 +48,6 @@ export default function AddScreen() {
 
   const onClickUploadImage = () => {
     setUploadImage(!upLoadImage);
-    // console.log(upLoadImage);
   };
 
   const handleCommit = async () => {
@@ -105,17 +105,13 @@ export default function AddScreen() {
       className="flex-1 bg-background"
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <SafeAreaView className="flex-1 bg-background">
-        <View className="items-center px-4 pt-4 pb-2 ">
-          <Text className="text-text-primary text-lg font-bold ml-2">
-            {t("add.title")}
-          </Text>
-        </View>
-
+      <SafeAreaView className="flex-1 bg-background px-4 pt-4" edges={["top"]}>
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 120 }}
         >
+          <AppHeader title="Home" />
+
           <View className="px-4 pt-2">
             <ItemImagePicker
               imageUrl={null}
@@ -133,7 +129,7 @@ export default function AddScreen() {
               {imageUrl ? (
                 <Image
                   source={{ uri: imageUrl }}
-                  style={{ width: "100%", height: 208 }}
+                  style={{ width: "100%", height: 176 }}
                   resizeMode="cover"
                 />
               ) : (

@@ -73,15 +73,8 @@ export default function TabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: "Profile",
+          href: null,
           headerShown: false,
-          tabBarIcon: ({ color, size }) => (
-            <MaterialIcons
-              name="person-outline"
-              size={size}
-              color={color as string}
-            />
-          ),
         }}
       />
     </Tabs>
