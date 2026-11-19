@@ -89,12 +89,12 @@ export default function ProfileEditScreen() {
             onPress={onClickUploadImage}
             className="items-center"
           >
-            <View className="w-40 h-40 overflow-hidden rounded-full items-center justify-center mb-3">
+            <View className="w-32 h-32 overflow-hidden rounded-full items-center justify-center mb-3">
               {newImageUrl ? (
                 <Image
                   source={{ uri: newImageUrl }}
-                  className="w-40 h-40 rounded-full"
-                  style={{ width: 160, height: 160, borderRadius: 80 }}
+                  className="w-32 h-32 rounded-full"
+                  style={{ width: 128, height: 128, borderRadius: 80 }}
                 />
               ) : (
                 <MaterialIcons name="person" size={40} />
