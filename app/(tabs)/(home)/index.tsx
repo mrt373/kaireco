@@ -5,7 +5,7 @@ import { getCurrentCurrency } from "@/lib/exchange";
 import { fetchActiveGoods, fetchUserProfile } from "@/lib/goods";
 import { Goods } from "@/types/goods";
 import { MaterialIcons } from "@expo/vector-icons";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -22,7 +22,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function HomeScreen() {
   const { t } = useTranslation();
   const { session } = useAuth();
-  const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
   const [search, setSearch] = useState("");
   const [selectedTag, setSelectedTag] = useState("all");
   const [goods, setGoods] = useState<Goods[]>([]);
@@ -43,7 +42,6 @@ export default function HomeScreen() {
           if (isActive) setGoods(goodsData);
           if (isActive)
             setSelectedCurrency(profileData?.display_currency ?? "USD");
-          if (isActive) setAvatarUrl(profileData?.avatar_url || undefined);
           const currencies = Array.from(
             new Set([
               ...goodsData.map((g) => g.currency),
@@ -103,7 +101,10 @@ export default function HomeScreen() {
     0,
   );
 
-  console.log(search);
+  const OnclickTotalDetails = () => {
+    // ここで詳細画面に遷移する処理を追加する
+    router.push("/records");
+  };
 
   // reduceの外で処理する
   const displayTotal =
@@ -119,7 +120,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background px-4 pt-4" edges={["top"]}>
-      <AppHeader title="Home" avatarUrl={avatarUrl} />
+      <AppHeader title="Home" />
       <View className="bg-surface border border-border rounded-xl px-4 py-3 mb-4 flex-row justify-between items-center ">
         <TextInput
           className="text-text-primary text-sm"
@@ -165,7 +166,10 @@ export default function HomeScreen() {
           );
         })}
       </ScrollView>
-      <View className="bg-surface border border-border rounded-xl p-4 mb-5 items-center">
+      <Pressable
+        className="bg-surface border border-border rounded-xl p-4 mb-5 items-center"
+        onPress={OnclickTotalDetails}
+      >
         <Text className="text-text-secondary text-xs uppercase tracking-widest mb-1">
           {t("home.totalPortfolioValue")}
         </Text>
@@ -195,7 +199,7 @@ export default function HomeScreen() {
               })}
           </Text>
         </View>
-      </View>
+      </Pressable>
       <FlatList
         data={filtered}
         numColumns={3}

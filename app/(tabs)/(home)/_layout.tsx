@@ -7,6 +7,7 @@ export default function HomeLayout() {
       <Stack.Screen name="goods/[id]" options={{ headerShown: false }} />
       <Stack.Screen name="goods/edit/[id]" options={{ headerShown: false }} />
       <Stack.Screen name="profile" options={{ headerShown: false }} />
+      {/* <Stack.Screen name="records" options={{ headerShown: false }} /> */}
     </Stack>
   );
 }
