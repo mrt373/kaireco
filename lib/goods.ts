@@ -101,3 +101,11 @@ export async function fetchUserProfile(
   if (error) throw error;
   return (data as userProfileRow) ?? null;
 }
+
+export async function fetchYearlySpending(userId: string) {
+  const { data, error } = await supabase.rpc("get_yearly_spending", {
+    p_user_id: userId,
+  });
+  if (error) throw error;
+  return data;
+}
