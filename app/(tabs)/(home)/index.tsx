@@ -2,8 +2,7 @@ import AppHeader from "@/components/AppHeader";
 import GoodsCard from "@/components/GoodsCard";
 import TotalCard from "@/components/TotalCard";
 import { useAuth } from "@/lib/auth";
-import { getCurrentCurrency } from "@/lib/exchange";
-import { fetchActiveGoods, fetchUserProfile } from "@/lib/goods";
+import { fetchActiveGoods } from "@/lib/goods";
 import { Goods } from "@/types/goods";
 import { MaterialIcons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
@@ -26,33 +25,16 @@ export default function HomeScreen() {
   const [search, setSearch] = useState("");
   const [selectedTag, setSelectedTag] = useState("all");
   const [goods, setGoods] = useState<Goods[]>([]);
-  const [selectedCurrency, setSelectedCurrency] = useState("");
   const [isLoading, setIsLoading] = useState(true);
-  const [currencyRates, setCurrencyRates] = useState<Record<string, number>>(
-    {},
-  );
   const userId = session?.user?.id;
   useFocusEffect(
     useCallback(() => {
       if (!userId) return;
       let isActive = true;
       setIsLoading(true);
-      Promise.all([fetchActiveGoods(userId), fetchUserProfile(userId)])
-        .then(([goodsData, profileData]) => {
+      fetchActiveGoods(userId)
+        .then((goodsData) => {
           if (isActive) setGoods(goodsData);
-          if (isActive)
-            setSelectedCurrency(profileData?.display_currency ?? "USD");
-          const currencies = Array.from(
-            new Set([
-              ...goodsData.map((g) => g.currency),
-              profileData?.display_currency ?? "USD",
-            ]),
-          ).filter((c) => c !== "USD");
-          if (currencies.length > 0) {
-            getCurrentCurrency("USD", currencies).then((rates) => {
-              if (isActive) setCurrencyRates(rates);
-            });
-          }
         })
         .finally(() => {
           if (isActive) setIsLoading(false);
@@ -76,40 +58,13 @@ export default function HomeScreen() {
     });
   }, [goods, search, selectedTag]);
 
-  // 通貨ごとの合計金額を計算
-  const totalByCountry = goods.reduce(
-    (totalAmount, goods) => {
-      totalAmount[goods.currency] =
-        (totalAmount[goods.currency] ?? 0) + goods.price;
-      return totalAmount;
-    },
-    {} as Record<string, number>,
+  // 購入時のレートで円に換算した合計
+  const totalInJPY = Math.round(
+    goods.reduce((sum, g) => sum + g.price * g.exchange_rate, 0),
   );
-
-  const convertedTotal = Object.entries(totalByCountry).reduce(
-    (sum, [currency, amount]) => {
-      const rate = currencyRates[currency] ?? 1;
-      //JPY157.96
-      if (selectedCurrency === "JPY") {
-        const usdAmount = amount / rate;
-        return sum + usdAmount * (currencyRates[selectedCurrency] ?? 1);
-      } else if (selectedCurrency === "USD") {
-        return sum + amount / rate;
-      }
-      return sum + amount;
-    },
-    0,
-  );
-
-  // reduceの外で処理する
-  const displayTotal =
-    selectedCurrency === "JPY" ? Math.round(convertedTotal) : convertedTotal;
 
   const OnclickTotalDetails = () => {
-    // ここで詳細画面に遷移する処理を追加する
-    router.push(
-      `/records?total=${displayTotal}&currency=${selectedCurrency}&breakdown=${JSON.stringify(totalByCountry)}`,
-    );
+    router.push("/records");
   };
 
   if (isLoading) {
@@ -168,12 +123,7 @@ export default function HomeScreen() {
           );
         })}
       </ScrollView>
-      <TotalCard
-        displayTotal={displayTotal}
-        selectedCurrency={selectedCurrency}
-        totalByCountry={totalByCountry}
-        onPress={OnclickTotalDetails}
-      />
+      <TotalCard total={totalInJPY} onPress={OnclickTotalDetails} />
       <FlatList
         data={filtered}
         numColumns={3}

@@ -8,6 +8,7 @@ type GoodsRow = {
   price: number;
   status: Goods["status"];
   currency: string;
+  exchange_rate: number;
   images: string[] | null;
   created_at: string;
   archived_at: string | null;
@@ -25,7 +26,7 @@ export type userProfileRow = {
 };
 
 const GOODS_SELECT = `
-  goods_id, title, text, price, status, currency, images, created_at, archived_at, archive_method, archive_reason,
+  goods_id, title, text, price, status, currency, exchange_rate, images, created_at, archived_at, archive_method, archive_reason,
   goods_tags ( tags ( tag_name ) )
 `;
 
@@ -51,6 +52,7 @@ function mapRow(row: GoodsRow): Goods {
     archive_reason: row.archive_reason ?? undefined,
     id: row.goods_id,
     currency: row.currency ?? "",
+    exchange_rate: Number(row.exchange_rate),
   };
 }
 
@@ -104,6 +106,15 @@ export async function fetchUserProfile(
 
 export async function fetchYearlySpending(userId: string) {
   const { data, error } = await supabase.rpc("get_yearly_spending", {
+    p_user_id: userId,
+  });
+  if (error) throw error;
+  return data;
+}
+
+// カテゴリ毎の支出を取得する関数
+export async function fetchCategorySpending(userId: string) {
+  const { data, error } = await supabase.rpc("get_category_spending", {
     p_user_id: userId,
   });
   if (error) throw error;

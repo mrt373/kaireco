@@ -17,6 +17,8 @@ export default {
     toSell: "TO SELL",
   },
   detail: {
+    exchangeRate: "Exchange Rate",
+    exchangeRateRequired: "Please enter the exchange rate",
     acquisitionValue: "Acquisition Value",
     note: "Note",
     acquired: "Acquired",

@@ -16,4 +16,5 @@ export type Goods = {
   archive_reason?: string;
   id: string;
   currency: string;
+  exchange_rate: number;
 };

@@ -1,3 +1,4 @@
+import { formatYen } from "@/lib/price";
 import {
   METHOD_STYLE,
   METHOD_TEXT_STYLE,
@@ -126,9 +127,7 @@ export default function GoodsDetailScreen() {
               {t("detail.acquisitionValue")}
             </Text>
             <Text className="text-gold text-2xl font-bold">
-              {item.currency === "USD"
-                ? `$ ${item.price.toLocaleString()}`
-                : `¥ ${item.price.toLocaleString()}`}
+              {formatYen(item)}
             </Text>
           </View>
 

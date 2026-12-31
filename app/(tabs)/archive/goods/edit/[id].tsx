@@ -1,3 +1,4 @@
+import { formatYen } from "@/lib/price";
 import { ARCHIVE_METHODS } from "@/components/ArchiveMenuModal";
 import { fetchGoodsById } from "@/lib/goods";
 import useTags from "@/lib/hooks/useTags";
@@ -36,7 +37,7 @@ export default function GoodsEditScreen() {
     fetchGoodsById(id).then((data) => {
       if (isActive) {
         setEditTitle(data?.title || "");
-        setEditValue(data?.price?.toString() || "0.00");
+        setEditValue(data ? formatYen(data) : "");
         setEditText(data?.text || "");
         setSelectedTags(data?.tags || []);
         setEditImage(data?.images?.[0] || null);
@@ -138,7 +139,6 @@ export default function GoodsEditScreen() {
             {t("add.acquisitionValue")}
           </Text>
           <View className="rounded-xl  py-2 mb-5 flex-row items-center">
-            <Text className="text-text-secondary mr-2">$</Text>
             <Text className="text-text-primary text-md">{editValue}</Text>
           </View>
           <Text className="text-gold text-xs uppercase tracking-widest mb-2">

@@ -1,4 +1,5 @@
 import { currencies } from "@/app/(tabs)/add";
+import ExchangeRateInput from "@/components/ExchangeRateInput";
 import ItemImagePicker from "@/components/ItemImagePicker";
 import { fetchGoodsById } from "@/lib/goods";
 import useTags from "@/lib/hooks/useTags";
@@ -9,6 +10,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -29,6 +31,7 @@ export default function GoodsEditScreen() {
   const [upDateImage, setUpDateImage] = useState(false);
   const [newImageUrl, setImageUrl] = useState<string | null>(null);
   const [currency, setCurrency] = useState("");
+  const [exchangeRate, setExchangeRate] = useState("");
   const { id } = useLocalSearchParams<{ id: string }>();
   const { tags, selectedTags, setSelectedTags, toggleTag } = useTags();
 
@@ -41,7 +44,10 @@ export default function GoodsEditScreen() {
         setEditText(data?.text || "");
         setSelectedTags(data?.tags || []);
         setEditImage(data?.images?.[0] || null);
-        setCurrency(data?.currency || "USD");
+        setCurrency(data?.currency || "JPY");
+        setExchangeRate(
+          data && data.currency !== "JPY" ? String(data.exchange_rate) : "",
+        );
       }
     });
 
@@ -51,6 +57,11 @@ export default function GoodsEditScreen() {
   }, [id, setSelectedTags]);
 
   const handleUpdate = async () => {
+    const rate = currency === "JPY" ? 1 : parseFloat(exchangeRate);
+    if (!(rate > 0)) {
+      Alert.alert(t("add.exchangeRate"), t("add.exchangeRateRequired"));
+      return;
+    }
     try {
       const { error: EditError } = await supabase
         .from("goods")
@@ -60,6 +71,7 @@ export default function GoodsEditScreen() {
           text: editText,
           images: newImageUrl ? [newImageUrl] : editImage ? [editImage] : [],
           currency,
+          exchange_rate: rate,
         })
         .eq("goods_id", id)
         .select("goods_id");
@@ -170,7 +182,10 @@ export default function GoodsEditScreen() {
             {currencies.map((curr) => (
               <Pressable
                 key={curr}
-                onPress={() => setCurrency(curr)}
+                onPress={() => {
+                    if (curr !== currency) setExchangeRate("");
+                    setCurrency(curr);
+                  }}
                 className={`px-4 py-2 rounded-full border ${
                   currency === curr
                     ? "bg-gold border-gold"
@@ -202,6 +217,12 @@ export default function GoodsEditScreen() {
               onChangeText={setEditValue}
             />
           </View>
+
+          <ExchangeRateInput
+              currency={currency}
+              value={exchangeRate}
+              onChange={setExchangeRate}
+            />
 
           <Text className="text-gold text-xs uppercase tracking-widest mb-2">
             {t("add.category")}

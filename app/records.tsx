@@ -1,6 +1,5 @@
 import DonutsChart from "@/components/DonutsChart";
 import { useAuth } from "@/lib/auth";
-import { getCurrentCurrency } from "@/lib/exchange";
 import { fetchYearlySpending } from "@/lib/goods";
 import { MaterialIcons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
@@ -11,7 +10,6 @@ import Svg, { G, Line, Rect, Text as SvgText } from "react-native-svg";
 
 export default function Records() {
   type YearlySpending = {
-    currency: string;
     year: number;
     total: number;
   };
@@ -21,9 +19,6 @@ export default function Records() {
   const [yearlyTotalValue, setYearlyTotalValue] = useState<YearlySpending[]>(
     [],
   );
-  const [currencyRates, setCurrencyRates] = useState<Record<string, number>>(
-    {},
-  );
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
 
   const userId = session?.user?.id;
@@ -32,13 +27,9 @@ export default function Records() {
       if (!userId) return;
       let isActive = true;
       setIsLoading(true);
-      Promise.all([
-        fetchYearlySpending(userId),
-        getCurrentCurrency("USD", ["JPY"]),
-      ])
-        .then(([yearlySpendingData, currencyRates]) => {
-          if (isActive) setYearlyTotalValue(yearlySpendingData);
-          if (isActive) setCurrencyRates(currencyRates);
+      fetchYearlySpending(userId)
+        .then((data) => {
+          if (isActive) setYearlyTotalValue(data);
         })
         .finally(() => {
           if (isActive) setIsLoading(false);
@@ -49,29 +40,12 @@ export default function Records() {
     }, [userId]),
   );
 
-  const totalInJPY = Math.round(
-    yearlyTotalValue.reduce((sum, item) => {
-      if (item.currency === "JPY") {
-        return sum + item.total;
-      } else {
-        return sum + item.total * (currencyRates["JPY"] ?? 1);
-      }
-    }, 0),
+  const totalInJPY = yearlyTotalValue.reduce(
+    (sum, item) => sum + item.total,
+    0,
   );
-  console.log(currencyRates, "currencyRates");
-  const yearlyDataForChart = yearlyTotalValue.reduce<Record<number, number>>(
-    (accumulator, item) => {
-      if (!accumulator[item.year]) {
-        accumulator[item.year] = 0;
-      }
-      // 現在の商品の価格を、そのカテゴリの合計値に加算します。
-      accumulator[item.year] += Math.round(
-        item.total *
-          (item.currency === "USD" ? (currencyRates["JPY"] ?? 1) : 1),
-      );
-      return accumulator;
-    },
-    {},
+  const yearlyDataForChart: Record<number, number> = Object.fromEntries(
+    yearlyTotalValue.map((item) => [item.year, item.total]),
   );
   const maxValue =
     Math.ceil(Math.max(...Object.values(yearlyDataForChart)) / 1000) * 1000;

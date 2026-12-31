@@ -1,4 +1,5 @@
 import AppHeader from "@/components/AppHeader";
+import ExchangeRateInput from "@/components/ExchangeRateInput";
 import ItemImagePicker from "@/components/ItemImagePicker";
 import { useAuth } from "@/lib/auth";
 import useTags from "@/lib/hooks/useTags";
@@ -35,7 +36,8 @@ export default function AddScreen() {
   const { tags, selectedTags, resetSelectedTags, toggleTag } = useTags();
   const [upLoadImage, setUploadImage] = useState(false);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [currency, setCurrency] = useState("USD");
+  const [currency, setCurrency] = useState("JPY");
+  const [exchangeRate, setExchangeRate] = useState("");
 
   const resetForm = () => {
     setTitle("");
@@ -43,7 +45,8 @@ export default function AddScreen() {
     setNote("");
     setImageUrl(null);
     resetSelectedTags();
-    setCurrency("USD");
+    setCurrency("JPY");
+    setExchangeRate("");
   };
 
   const onClickUploadImage = () => {
@@ -54,6 +57,11 @@ export default function AddScreen() {
     if (!session?.user) return;
     if (!title.trim()) {
       Alert.alert(t("add.itemDesignation"), t("add.titleRequired"));
+      return;
+    }
+    const rate = currency === "JPY" ? 1 : parseFloat(exchangeRate);
+    if (!(rate > 0)) {
+      Alert.alert(t("add.exchangeRate"), t("add.exchangeRateRequired"));
       return;
     }
 
@@ -68,6 +76,7 @@ export default function AddScreen() {
           price: parseFloat(price) || 0,
           images: imageUrl ? [imageUrl] : [],
           currency,
+          exchange_rate: rate,
         })
         .select("goods_id")
         .single();
@@ -161,7 +170,10 @@ export default function AddScreen() {
               {currencies.map((curr) => (
                 <Pressable
                   key={curr}
-                  onPress={() => setCurrency(curr)}
+                  onPress={() => {
+                    if (curr !== currency) setExchangeRate("");
+                    setCurrency(curr);
+                  }}
                   className={`px-4 py-2 rounded-full border ${
                     currency === curr
                       ? "bg-gold border-gold"
@@ -180,6 +192,12 @@ export default function AddScreen() {
                 </Pressable>
               ))}
             </View>
+            <ExchangeRateInput
+              currency={currency}
+              value={exchangeRate}
+              onChange={setExchangeRate}
+            />
+
             <Text className="text-gold text-xs uppercase tracking-widest mb-2">
               {t("add.acquisitionValue")}
             </Text>

@@ -17,6 +17,8 @@ export default {
     toSell: "売却予定",
   },
   detail: {
+    exchangeRate: "為替レート",
+    exchangeRateRequired: "為替レートを入力してください",
     acquisitionValue: "購入価格",
     note: "メモ",
     acquired: "購入日",

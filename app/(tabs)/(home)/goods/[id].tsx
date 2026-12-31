@@ -1,3 +1,4 @@
+import { formatYen } from "@/lib/price";
 import MenuModal from "@/components/MenuModal";
 import { fetchGoodsById } from "@/lib/goods";
 import { Goods } from "@/types/goods";
@@ -129,9 +130,7 @@ export default function GoodsDetailScreen() {
               {t("detail.acquisitionValue")}
             </Text>
             <Text className="text-gold text-2xl font-bold">
-              {item.currency === "USD"
-                ? `$ ${item.price.toLocaleString()}`
-                : `¥ ${item.price.toLocaleString()}`}
+              {formatYen(item)}
             </Text>
           </View>
 

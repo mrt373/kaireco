@@ -31,12 +31,6 @@ export default function Settings() {
       description: t("profile.profileEditDesc"),
       onPress: () => router.push("/tags_edit"),
     },
-    {
-      icon: "person",
-      label: "通貨選択",
-      description: t("profile.profileEditDesc"),
-      onPress: () => router.push("/setting-currency"),
-    },
   ];
 
   return (

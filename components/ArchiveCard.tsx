@@ -1,3 +1,4 @@
+import { formatYen } from "@/lib/price";
 import { ArchiveMethod, Goods } from "@/types/goods";
 import { router } from "expo-router";
 import { t } from "i18next";
@@ -67,7 +68,7 @@ export default function ArchiveCard({ item }: Props) {
           <Text className="text-text-muted text-sm">
             {t("archive.value")}
             <Text className="text-text-secondary font-medium">
-              $ {item.price.toLocaleString()}
+              {formatYen(item)}
             </Text>
           </Text>
         )}
